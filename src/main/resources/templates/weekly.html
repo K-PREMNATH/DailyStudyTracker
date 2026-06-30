@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Weekly Summary · Study Tracker</title></head>
+<body>
+<section>
+    <div class="d-flex align-items-center mb-4 gap-3">
+        <a th:href="@{/progress}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+        <h5 class="mb-0 fw-bold">
+            <i class="bi bi-calendar-week me-2 text-primary"></i>
+            Week <span th:text="${week?.weekNumber}"></span>
+            · <span th:text="${week?.title}"></span>
+        </h5>
+    </div>
+
+    <!-- Week selector -->
+    <div class="d-flex gap-2 flex-wrap mb-4">
+        <a th:each="w : ${allWeeks}"
+           th:href="@{/weekly/{id}(id=${w.id})}"
+           th:class="${w.id == week?.id} ? 'btn btn-primary btn-sm' : 'btn btn-outline-secondary btn-sm'"
+           th:text="'Wk ' + ${w.weekNumber}">
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card card border-0 shadow-sm text-center py-4">
+                <div class="stat-value text-primary" th:text="${totalHours}">0</div>
+                <div class="stat-label">Hours This Week</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card card border-0 shadow-sm text-center py-4">
+                <div class="stat-value text-success" th:text="${#lists.size(entries)}">0</div>
+                <div class="stat-label">Sessions Logged</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card card border-0 shadow-sm text-center py-4">
+                <div class="stat-value text-warning">
+                    <span th:text="${#lists.size(entries) > 0 ? #numbers.formatDecimal(entries.?[status.name() == 'COMPLETED'].size() * 100.0 / #lists.size(entries), 1, 0) : 0}"></span>%
+                </div>
+                <div class="stat-label">Completion Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Entries -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 pt-3">
+            <h6 class="mb-0 fw-bold">Study Sessions</h6>
+        </div>
+        <div th:if="${#lists.isEmpty(entries)}" class="text-center py-5 text-muted">
+            <i class="bi bi-journal-plus fs-1 d-block mb-2"></i>
+            No entries for this week yet.
+        </div>
+        <div th:each="entry : ${entries}"
+             class="entry-row d-flex align-items-center px-4 py-3 border-bottom gap-3">
+            <div class="text-center" style="min-width:44px;">
+                <div class="fw-bold text-primary small" th:text="${#temporals.format(entry.entryDate, 'dd')}"></div>
+                <div class="text-muted" style="font-size:10px;" th:text="${#temporals.format(entry.entryDate, 'EEE')}"></div>
+            </div>
+            <div class="flex-grow-1">
+                <div class="fw-semibold" th:text="${entry.topicStudied}"></div>
+                <div class="text-muted small" th:text="${entry.chapterOrSection}"></div>
+            </div>
+            <div class="text-muted small" th:text="${entry.hoursSpent != null ? entry.hoursSpent + 'h' : '—'}"></div>
+            <span th:class="${entry.status.name() == 'COMPLETED'} ? 'badge bg-success' :
+                            (${entry.status.name() == 'SKIPPED'} ? 'badge bg-danger' : 'badge bg-warning text-dark')"
+                  th:text="${entry.status}"></span>
+            <a th:href="@{/entry/view/{id}(id=${entry.id})}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye"></i>
+            </a>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Progress · Study Tracker</title></head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-graph-up me-2 text-primary"></i>Progress by Phase</h5>
+    </div>
+
+    <div th:each="pd : ${phaseProgress}" class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="badge bg-primary rounded-pill mb-2"
+                          th:text="'Phase ' + ${pd.phase.phaseNumber}"></span>
+                    <h6 class="fw-bold mb-1" th:text="${pd.phase.title}"></h6>
+                    <p class="text-muted small mb-0" th:text="${pd.phase.subtitle}"></p>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold text-primary" th:text="${pd.totalHours} + ' hrs'"></div>
+                    <div class="text-muted small" th:text="${pd.completedDays} + ' days done'"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body px-4">
+            <div class="row g-3">
+                <div th:each="week : ${pd.weeks}" class="col-md-4">
+                    <div class="week-card p-3 rounded-3 border h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <div class="text-muted small">Week <span th:text="${week.weekNumber}"></span></div>
+                                <div class="fw-semibold small" th:text="${week.title}"></div>
+                            </div>
+                            <a th:href="@{/weekly/{id}(id=${week.id})}"
+                               class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:11px;">
+                                View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

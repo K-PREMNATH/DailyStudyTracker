@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Dashboard · Study Tracker</title></head>
+<body>
+<section>
+    <!-- Hero -->
+    <div class="hero-banner rounded-3 mb-4 p-4 text-white">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h4 class="fw-bold mb-1">Welcome back, Prem! 👋</h4>
+                <p class="mb-0 opacity-75">
+                    <span th:text="${today}"></span> ·
+                    Week <span th:text="${currentWeek}"></span> of 9 ·
+                    Keep going — every hour compounds.
+                </p>
+            </div>
+            <a th:href="@{/entry/new}" class="btn btn-light fw-semibold px-4">
+                <i class="bi bi-plus-circle me-2"></i>Log Today
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="stat-icon text-primary mb-2"><i class="bi bi-clock-history fs-2"></i></div>
+                    <div class="stat-value" th:text="${totalHours}">0</div>
+                    <div class="stat-label">Total Hours</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="stat-icon text-success mb-2"><i class="bi bi-calendar-check fs-2"></i></div>
+                    <div class="stat-value" th:text="${totalDays}">0</div>
+                    <div class="stat-label">Days Studied</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="stat-icon text-warning mb-2"><i class="bi bi-fire fs-2"></i></div>
+                    <div class="stat-value" th:text="${currentStreak}">0</div>
+                    <div class="stat-label">Day Streak 🔥</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card card border-0 shadow-sm h-100">
+                <div class="card-body text-center py-4">
+                    <div class="stat-icon text-info mb-2"><i class="bi bi-hourglass-split fs-2"></i></div>
+                    <div class="stat-value" th:text="${avgHoursPerDay}">0</div>
+                    <div class="stat-label">Avg Hours/Day</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-2">
+                <span class="fw-semibold"><i class="bi bi-trophy-fill text-warning me-2"></i>Overall Journey Progress</span>
+                <span class="badge bg-primary rounded-pill" th:text="${progressPercent} + '%'">0%</span>
+            </div>
+            <div class="progress" style="height: 12px; border-radius: 8px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                     role="progressbar"
+                     th:style="'width: ' + ${progressPercent} + '%'"
+                     th:attr="aria-valuenow=${progressPercent}"
+                     aria-valuemin="0" aria-valuemax="100">
+                </div>
+            </div>
+            <div class="d-flex justify-content-between mt-1 text-muted small">
+                <span>Day 1</span>
+                <span th:text="${totalDays} + ' of 63 days complete'">0 of 63</span>
+                <span>Day 63</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Entries -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center pt-3">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-clock me-2 text-muted"></i>Recent Study Sessions</h6>
+            <a th:href="@{/entry/list}" class="btn btn-sm btn-outline-secondary">View All</a>
+        </div>
+        <div class="card-body p-0">
+            <div th:if="${#lists.isEmpty(recentEntries)}" class="text-center py-5 text-muted">
+                <i class="bi bi-journal-plus fs-1 d-block mb-2"></i>
+                No entries yet. <a th:href="@{/entry/new}">Log your first study session!</a>
+            </div>
+            <div th:each="entry : ${recentEntries}" class="entry-row d-flex align-items-center px-4 py-3 border-bottom">
+                <!-- Status dot -->
+                <div class="me-3">
+                    <span th:class="${entry.status.name() == 'COMPLETED'} ? 'status-dot bg-success' :
+                                    (${entry.status.name() == 'SKIPPED'} ? 'status-dot bg-danger' : 'status-dot bg-warning')">
+                    </span>
+                </div>
+                <!-- Date -->
+                <div class="me-3 text-center" style="min-width:48px;">
+                    <div class="fw-bold text-primary small" th:text="${#temporals.format(entry.entryDate, 'dd')}"></div>
+                    <div class="text-muted" style="font-size:11px;" th:text="${#temporals.format(entry.entryDate, 'MMM')}"></div>
+                </div>
+                <!-- Topic -->
+                <div class="flex-grow-1">
+                    <div class="fw-semibold text-truncate" th:text="${entry.topicStudied}">Topic</div>
+                    <div class="text-muted small" th:text="${entry.courseName}">Course</div>
+                </div>
+                <!-- Hours + mood -->
+                <div class="text-center me-3">
+                    <div class="fw-bold" th:text="${entry.hoursSpent != null ? entry.hoursSpent + 'h' : '-'}">-</div>
+                    <div style="font-size:16px;"
+                         th:text="${entry.moodLevel == 5 ? '🔥' : (entry.moodLevel == 4 ? '😊' : (entry.moodLevel == 3 ? '😐' : (entry.moodLevel == 2 ? '😴' : '😔')))}">
+                    </div>
+                </div>
+                <!-- Action -->
+                <a th:href="@{/entry/view/{id}(id=${entry.id})}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
