@@ -1,0 +1,199 @@
+/* ── Fonts ─────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --primary: #4F46E5;
+    --primary-light: #EEF2FF;
+    --success: #059669;
+    --warning: #D97706;
+    --surface: #ffffff;
+    --bg: #F1F5F9;
+    --border: #E2E8F0;
+    --text: #1E293B;
+    --muted: #64748B;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* ── Navbar ─────────────────────────────────────────────────── */
+#mainNav {
+    background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+#mainNav .nav-link {
+    color: rgba(255,255,255,0.75);
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+#mainNav .nav-link:hover,
+#mainNav .nav-link.active {
+    color: #fff;
+    background: rgba(255,255,255,0.12);
+}
+
+/* ── Hero Banner ─────────────────────────────────────────────── */
+.hero-banner {
+    background: linear-gradient(135deg, var(--primary) 0%, #7C3AED 100%);
+}
+
+/* ── Stat Cards ─────────────────────────────────────────────── */
+.stat-card {
+    border-radius: 14px !important;
+    transition: transform 0.15s ease;
+}
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+.stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+}
+.stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+/* ── Cards ──────────────────────────────────────────────────── */
+.card {
+    border-radius: 14px !important;
+}
+.section-header {
+    background: #F8FAFC !important;
+    border-bottom: 1px solid var(--border) !important;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 12px 20px !important;
+}
+
+/* ── Entry Rows ─────────────────────────────────────────────── */
+.entry-row {
+    transition: background 0.15s;
+}
+.entry-row:hover {
+    background: #F8FAFC;
+}
+.status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+/* ── Mood Selector ──────────────────────────────────────────── */
+.mood-emoji {
+    font-size: 22px;
+    cursor: pointer;
+    background: #F1F5F9;
+    transition: all 0.15s;
+}
+.mood-radio:checked + .mood-emoji {
+    background: var(--primary-light);
+    box-shadow: 0 0 0 2px var(--primary);
+    transform: scale(1.1);
+}
+.mood-btn {
+    cursor: pointer;
+}
+.mood-btn:hover .mood-emoji {
+    background: var(--primary-light);
+}
+
+/* ── Week Cards in Progress ─────────────────────────────────── */
+.week-card {
+    background: #FAFAFA;
+    transition: all 0.15s;
+}
+.week-card:hover {
+    background: var(--primary-light);
+    border-color: var(--primary) !important;
+}
+
+/* ── Calendar ───────────────────────────────────────────────── */
+.cal-day {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: #F8FAFC;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    min-height: 44px;
+}
+.cal-day:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+}
+.cal-day.today {
+    border: 2px solid var(--primary);
+    font-weight: 700;
+    color: var(--primary);
+}
+.cal-day.completed { background: #D1FAE5; color: #065F46; }
+.cal-day.in_progress { background: #FEF3C7; color: #92400E; }
+.cal-day.skipped { background: #FEE2E2; color: #991B1B; }
+.cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+.cal-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; }
+
+/* ── Detail View ─────────────────────────────────────────────── */
+.detail-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 4px;
+}
+.detail-value {
+    font-size: 15px;
+    font-weight: 500;
+}
+.text-pre-wrap {
+    white-space: pre-wrap;
+    line-height: 1.7;
+}
+
+/* ── Progress bar ────────────────────────────────────────────── */
+.progress-bar {
+    background: linear-gradient(90deg, var(--primary) 0%, #7C3AED 100%);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+}
+.btn-primary:hover {
+    background: #4338CA;
+    border-color: #4338CA;
+}
+
+/* ── Footer ─────────────────────────────────────────────────── */
+footer {
+    border-top: 1px solid var(--border);
+    background: #fff;
+}
+
+/* ── Responsive tweaks ───────────────────────────────────────── */
+@media (max-width: 576px) {
+    .stat-value { font-size: 24px; }
+    .hero-banner { padding: 20px !important; }
+}

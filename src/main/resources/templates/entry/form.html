@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title th:text="${pageTitle} + ' · Study Tracker'">Log Study</title></head>
+<body>
+<section>
+    <div class="d-flex align-items-center mb-4 gap-3">
+        <a th:href="@{/}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+        <h5 class="mb-0 fw-bold" th:text="${pageTitle}">Log Today's Study</h5>
+    </div>
+
+    <form th:action="@{/entry/save}" th:object="${entry}" method="post">
+        <input type="hidden" th:field="*{id}"/>
+
+        <div class="row g-4">
+
+            <!-- LEFT COLUMN -->
+            <div class="col-lg-8">
+
+                <!-- ── Course & Topic ── -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header section-header">
+                        <i class="bi bi-book me-2"></i>What did you study today?
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Course Name</label>
+                                <input type="text" class="form-control" th:field="*{courseName}"
+                                       placeholder="e.g. DS/ML/DL/NLP Bootcamp – Krish Naik"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Week</label>
+                                <select class="form-select" th:field="*{week.id}">
+                                    <option value="">— Select Week —</option>
+                                    <option th:each="w : ${weeks}"
+                                            th:value="${w.id}"
+                                            th:text="'Week ' + ${w.weekNumber} + ' · ' + ${w.title}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Topic Studied <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" th:field="*{topicStudied}"
+                                       placeholder="e.g. NumPy Arrays & Operations" required/>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Chapter / Section</label>
+                                <input type="text" class="form-control" th:field="*{chapterOrSection}"
+                                       placeholder="e.g. Section 3 – Lectures 12–18"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Key Learnings ── -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header section-header">
+                        <i class="bi bi-lightbulb me-2"></i>Notes & Learnings
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Key Learnings</label>
+                                <textarea class="form-control" th:field="*{keyLearnings}" rows="4"
+                                          placeholder="What did you learn today? Key concepts, insights, code snippets..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Challenges / Confusing Parts</label>
+                                <textarea class="form-control" th:field="*{challenges}" rows="3"
+                                          placeholder="What was difficult or unclear? What do you need to revisit?"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Plan for Next Session</label>
+                                <textarea class="form-control" th:field="*{tomorrowPlan}" rows="2"
+                                          placeholder="What will you study next time?"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Tasks ── -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header section-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-check2-square me-2"></i>Tasks / To-Dos</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addTaskBtn">
+                            <i class="bi bi-plus"></i> Add Task
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="tasksContainer">
+                            <div th:each="task, stat : *{tasks}" class="task-row row g-2 mb-2 align-items-center">
+                                <input type="hidden" th:field="*{tasks[__${stat.index}__].id}"/>
+                                <div class="col-md-7">
+                                    <input type="text" class="form-control form-control-sm"
+                                           th:field="*{tasks[__${stat.index}__].description}"
+                                           placeholder="Task description"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select form-select-sm"
+                                            th:field="*{tasks[__${stat.index}__].priority}">
+                                        <option th:each="p : ${priorities}"
+                                                th:value="${p}" th:text="${p}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 d-flex gap-2 align-items-center">
+                                    <input type="checkbox" class="form-check-input"
+                                           th:field="*{tasks[__${stat.index}__].completed}"/>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-row">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-0 mt-2" id="noTasksMsg"
+                           th:if="${#lists.isEmpty(entry.tasks)}">
+                            No tasks added. Click "+ Add Task" to add one.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ── Resources ── -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header section-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-link-45deg me-2"></i>Resources Used</span>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addResourceBtn">
+                            <i class="bi bi-plus"></i> Add Resource
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="resourcesContainer">
+                            <div th:each="res, stat : *{resources}" class="resource-row row g-2 mb-2">
+                                <input type="hidden" th:field="*{resources[__${stat.index}__].id}"/>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control form-control-sm"
+                                           th:field="*{resources[__${stat.index}__].title}"
+                                           placeholder="Resource title"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <select class="form-select form-select-sm"
+                                            th:field="*{resources[__${stat.index}__].type}">
+                                        <option th:each="t : ${resourceTypes}"
+                                                th:value="${t}" th:text="${t}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="url" class="form-control form-control-sm"
+                                           th:field="*{resources[__${stat.index}__].url}"
+                                           placeholder="URL (optional)"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-row">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col-lg-4">
+
+                <!-- ── Date & Status ── -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header section-header">
+                        <i class="bi bi-calendar-event me-2"></i>Session Details
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Date</label>
+                            <input type="date" class="form-control" th:field="*{entryDate}" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Hours Spent</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" th:field="*{hoursSpent}"
+                                       step="0.5" min="0" max="24" placeholder="3.0"/>
+                                <span class="input-group-text">hrs</span>
+                            </div>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label fw-semibold">Status</label>
+                            <select class="form-select" th:field="*{status}">
+                                <option th:each="s : ${statuses}"
+                                        th:value="${s}" th:text="${s}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Mood & Energy ── -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header section-header">
+                        <i class="bi bi-emoji-smile me-2"></i>Mood & Energy
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label fw-semibold">Mood Level</label>
+                        <div class="mood-selector mb-3">
+                            <div class="d-flex gap-2 justify-content-between">
+                                <label th:each="i : ${#numbers.sequence(1,5)}" class="mood-btn text-center flex-grow-1">
+                                    <input type="radio" th:field="*{moodLevel}" th:value="${i}" class="d-none mood-radio"/>
+                                    <div class="mood-emoji rounded-2 py-2"
+                                         th:text="${i == 1 ? '😔' : (i == 2 ? '😴' : (i == 3 ? '😐' : (i == 4 ? '😊' : '🔥')))}">
+                                    </div>
+                                    <div style="font-size:10px;" class="text-muted mt-1"
+                                         th:text="${i == 1 ? 'Struggle' : (i == 2 ? 'Tired' : (i == 3 ? 'Neutral' : (i == 4 ? 'Good' : 'Excellent')))}">
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <label class="form-label fw-semibold">Energy Level</label>
+                        <div class="d-flex gap-2 justify-content-between mb-3">
+                            <label th:each="i : ${#numbers.sequence(1,5)}" class="mood-btn text-center flex-grow-1">
+                                <input type="radio" th:field="*{energyLevel}" th:value="${i}" class="d-none mood-radio"/>
+                                <div class="mood-emoji rounded-2 py-2"
+                                     th:text="${i == 1 ? '🪫' : (i == 2 ? '😪' : (i == 3 ? '⚡' : (i == 4 ? '💪' : '🚀')))}">
+                                </div>
+                                <div style="font-size:10px;" class="text-muted mt-1"
+                                     th:text="${i == 1 ? 'Very Low' : (i == 2 ? 'Low' : (i == 3 ? 'Moderate' : (i == 4 ? 'High' : 'Peak')))}">
+                                </div>
+                            </label>
+                        </div>
+
+                        <label class="form-label fw-semibold">Mood Note (optional)</label>
+                        <textarea class="form-control form-control-sm" th:field="*{moodNote}" rows="2"
+                                  placeholder="How are you feeling about your progress?"></textarea>
+                    </div>
+                </div>
+
+                <!-- ── Submit ── -->
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                        <i class="bi bi-save me-2"></i>Save Entry
+                    </button>
+                    <a th:href="@{/}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Hidden templates for JS dynamic rows -->
+    <template id="taskTemplate">
+        <div class="task-row row g-2 mb-2 align-items-center">
+            <div class="col-md-7">
+                <input type="text" class="form-control form-control-sm" name="tasks[INDEX].description" placeholder="Task description"/>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select form-select-sm" name="tasks[INDEX].priority">
+                    <option value="HIGH">HIGH</option>
+                    <option value="MEDIUM" selected>MEDIUM</option>
+                    <option value="LOW">LOW</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2 align-items-center">
+                <input type="checkbox" class="form-check-input" name="tasks[INDEX].completed" value="false"/>
+                <button type="button" class="btn btn-sm btn-outline-danger remove-row"><i class="bi bi-trash"></i></button>
+            </div>
+        </div>
+    </template>
+
+    <template id="resourceTemplate">
+        <div class="resource-row row g-2 mb-2">
+            <div class="col-md-4">
+                <input type="text" class="form-control form-control-sm" name="resources[INDEX].title" placeholder="Resource title"/>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" name="resources[INDEX].type">
+                    <option value="VIDEO">VIDEO</option>
+                    <option value="ARTICLE">ARTICLE</option>
+                    <option value="BOOK">BOOK</option>
+                    <option value="DOCS">DOCS</option>
+                    <option value="GITHUB">GITHUB</option>
+                    <option value="OTHER">OTHER</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="url" class="form-control form-control-sm" name="resources[INDEX].url" placeholder="URL (optional)"/>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-sm btn-outline-danger remove-row"><i class="bi bi-trash"></i></button>
+            </div>
+        </div>
+    </template>
+</section>
+</body>
+</html>
